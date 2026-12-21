@@ -1,0 +1,29 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# builds
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+frontend/dist/
+frontend/.vite/
+indexer/dist/
+
+# local runtime data
+.env
+.env.*
+!.env.example
+!.env.local.example
+deployments/local.json
+indexer/data/*.db
+indexer/data/*.db-*
+*.log
+!docs/*.log
+
+# editor / OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
