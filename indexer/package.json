@@ -1,0 +1,21 @@
+{
+  "name": "dgy-vault-indexer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Event indexer, SQLite API and EIP-712 whitelist signer for DGY Vault",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "check": "node --check src/index.js && node --check src/indexer.js && node --check src/server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "viem": "^2.40.0"
+  }
+}
