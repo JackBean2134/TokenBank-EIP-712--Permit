@@ -1,0 +1,116 @@
+DGY Vault — Foundry test run log
+Generated (UTC): 2026-12-21T08:24:11Z
+Command: cd contracts && forge test --offline -vv
+Solidity: 0.8.25 | Foundry: forge Version: 1.10.1
+========================================================================
+Compiling 1 files with Solc 0.8.25
+Solc 0.8.25 finished in 935.05ms
+Compiler run successful!
+
+Ran 5 tests for test/DgyNFT.t.sol:DgyNFTTest
+[PASS] test_Metadata() (gas: 46485)
+[PASS] test_OwnerMintsSequentialTokens() (gas: 385476)
+[PASS] test_RevertWhen_MintToZeroAddress() (gas: 32732)
+[PASS] test_RevertWhen_NonOwnerMints() (gas: 35932)
+[PASS] test_RevertWhen_TokenURIIsEmpty() (gas: 34732)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 6.00ms (644.67µs CPU time)
+
+Ran 11 tests for test/TokenBank.t.sol:TokenBankTest
+[PASS] testFuzz_DepositAndWithdrawAccounting(uint96,uint96) (runs: 256, μ: 248902, ~: 249539)
+[PASS] test_ConstructorRejectsZeroToken() (gas: 141546)
+[PASS] test_DepositAfterApprove() (gas: 261583)
+Logs:
+  TokenBank classic deposit:
+    Token transfer: alice -> TokenBank: 400 DGY
+    Bank balance[alice]: 400 DGY
+    TokenBank DGY balance: 400 DGY
+
+[PASS] test_PermitDepositNeedsNoApproveTransaction() (gas: 294920)
+Logs:
+  TokenBank permitDeposit (single transaction, no prior approve)
+    Off-chain permit signed by owner: 0x328809Bc894f92807417D2dAD6b7C998c1aFdac6
+    Permit amount: 300 DGY
+    Permit nonce before: 0
+    Token transfer: alice -> TokenBank: 300 DGY
+    Bank balance[alice]: 300 DGY
+    Permit nonce after: 1
+
+[PASS] test_RevertWhen_DepositZero() (gas: 37156)
+[PASS] test_RevertWhen_PermitDepositExpired() (gas: 55509)
+[PASS] test_RevertWhen_PermitDepositReplayed() (gas: 203375)
+[PASS] test_RevertWhen_PermitDepositSignatureFromWrongAccount() (gas: 82008)
+[PASS] test_RevertWhen_PermitDepositSpenderIsNotBank() (gas: 82119)
+[PASS] test_RevertWhen_WithdrawMoreThanBalance() (gas: 195671)
+[PASS] test_WithdrawReturnsTokens() (gas: 292028)
+Logs:
+  TokenBank withdraw:
+    Token transfer: TokenBank -> alice: 150 DGY
+    Bank balance[alice]: 250 DGY
+    Wallet DGY balance[alice]: 750 DGY
+
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 6.44ms (8.68ms CPU time)
+
+Ran 18 tests for test/NFTMarket.t.sol:NFTMarketTest
+[PASS] test_ConstructorRejectsZeroAddresses() (gas: 617877)
+[PASS] test_ListAndCancelListing() (gas: 488541)
+[PASS] test_PermitBuySecondVoucherUsesIncrementedNonce() (gas: 1037557)
+[PASS] test_PermitBuy_WhitelistedBuyerBuysWithVoucher() (gas: 671871)
+Logs:
+  NFTMarket permitBuy (off-chain whitelist voucher)
+    Whitelist signer: 0x280803595da2e0f0397F1c1fd074A77FAfdD2128
+    Whitelisted buyer: 0x0fF93eDfa7FB7Ad5E962E4C0EdB9207C03a0fe02
+    tokenId / price: 1 120
+    Voucher nonce before: 0
+    Voucher accepted by permitBuy()
+    Token transfer (payment): buyer -> seller: 120 DGY
+    NFT transfer: market -> buyer, tokenId: 1
+    Voucher nonce after: 1
+
+[PASS] test_PublicBuyTransfersTokenAndNFT() (gas: 593916)
+Logs:
+  NFTMarket public buyNFT:
+    Token transfer (payment): buyer -> seller: 100 DGY
+    NFT transfer: market -> buyer, tokenId: 1
+    Seller DGY balance: 10100 DGY
+    NFT owner: 0x0fF93eDfa7FB7Ad5E962E4C0EdB9207C03a0fe02
+
+[PASS] test_RevertWhen_ListingAlreadyListed() (gas: 390950)
+[PASS] test_RevertWhen_ListingNotOwned() (gas: 158308)
+[PASS] test_RevertWhen_ListingWithZeroPrice() (gas: 198131)
+[PASS] test_RevertWhen_NonSellerCancelsListing() (gas: 397007)
+[PASS] test_RevertWhen_PermitBuyExpired() (gas: 471436)
+[PASS] test_RevertWhen_PermitBuyMalformedSignature() (gas: 459844)
+[PASS] test_RevertWhen_PermitBuyPriceChangedAfterSigning() (gas: 734518)
+[PASS] test_RevertWhen_PermitBuySignatureNotFromProjectSigner() (gas: 495733)
+[PASS] test_RevertWhen_PermitBuyTokenIdTampered() (gas: 816786)
+[PASS] test_RevertWhen_PermitBuyVoucherIsForAnotherBuyer() (gas: 488079)
+[PASS] test_RevertWhen_PermitBuyVoucherIsReplayed() (gas: 1015980)
+[PASS] test_RevertWhen_PermitBuyWrongPayment() (gas: 471423)
+[PASS] test_RevertWhen_PublicBuyWrongPayment() (gas: 455792)
+Suite result: ok. 18 passed; 0 failed; 0 skipped; finished in 11.69ms (6.25ms CPU time)
+
+Ran 10 tests for test/Dgy.t.sol:DgyTest
+[PASS] testFuzz_PermitAmount(uint128) (runs: 256, μ: 169733, ~: 169512)
+[PASS] test_MetadataAndInitialSupply() (gas: 67924)
+[PASS] test_OwnerCanMint() (gas: 83644)
+[PASS] test_PermitApprovesOffChainAndTransfers() (gas: 315291)
+Logs:
+  EIP-2612 Permit signature (off-chain)
+    owner  : 0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7
+    spender: 0xF8AE1707Cc40150B0bfF8CB09552B833Dbf13E3f
+    value  : 250 DGY
+    nonce  : 0
+  Token transfer via permit allowance:
+    from : 0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7
+    to   : 0xA4d4c1f8a763Ef6a0140D04291eCEef913Ffc272
+    value: 90 DGY
+
+[PASS] test_RevertWhen_MaxSupplyExceeded() (gas: 49677)
+[PASS] test_RevertWhen_MintToZeroAddress() (gas: 32205)
+[PASS] test_RevertWhen_NonOwnerMints() (gas: 35407)
+[PASS] test_RevertWhen_PermitExpired() (gas: 49585)
+[PASS] test_RevertWhen_PermitReplayed() (gas: 134769)
+[PASS] test_RevertWhen_PermitSignedByWrongAccount() (gas: 74009)
+Suite result: ok. 10 passed; 0 failed; 0 skipped; finished in 13.71ms (16.43ms CPU time)
+
+Ran 4 test suites in 14.37ms (37.84ms CPU time): 44 tests passed, 0 failed, 0 skipped (44 total tests)
