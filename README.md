@@ -243,6 +243,10 @@ frontend/public/nft/{1,2,3}.svg   # 三张 DGY Genesis Pass 封面（Emerald / A
 
 ![connected](./docs/screenshots/02-connected.png)
 
+真实 MetaMask 扩展连接本地节点（MetaMask 13.61 + Chrome for Testing，隔离 profile 导入 Anvil 助记词、添加 `Anvil Local` 网络并选中 Anvil #1 后，由 wagmi 前端发起连接；右下角 toast 显示 `MetaMask 已连接 · 0x7099…79C8 · Anvil Local`。此图截自本地早期构建，NFT 卡片标题省略号截断问题已在最终版修复）：
+
+![metamask connected](./docs/screenshots/06-metamask-connected.png)
+
 NFT 市场局部：
 
 ![nft market](./docs/screenshots/04-nft-market.png)
@@ -251,7 +255,7 @@ NFT 市场局部：
 
 ![activity](./docs/screenshots/05-activity-records.png)
 
-> 截图说明：连接态截图是在无 MetaMask 扩展的 Linux 截图环境中，通过注入只读 EIP-1193 provider（固定返回 Anvil #1 账户）由 wagmi 正常连接后渲染的；页面上的余额、NFT 归属、白名单状态与转账记录均来自真实运行的本地 Anvil 与索引器 SQLite。签名/发交易仍需按 3.6 节在装有 MetaMask 的浏览器中操作。
+> 截图说明：`02 / 04 / 05` 连接态截图是在无 MetaMask 扩展的 Linux 截图环境中，通过注入只读 EIP-1193 provider（固定返回 Anvil #1 账户）由 wagmi 正常连接后渲染的；页面上的余额、NFT 归属、白名单状态与转账记录均来自真实运行的本地 Anvil 与索引器 SQLite。`06-metamask-connected.png` 则是真实 MetaMask 扩展（导入 Anvil 助记词、添加 `Anvil Local` 网络）与本地 Anvil 节点连接后的前端实拍。受限环境未能自动点击 MetaMask 13 侧边栏中的交易确认按钮，签名/发交易请按 3.6 节在浏览器中手动确认；链上交易逻辑已由 `docs/e2e-demo.log` 与 `docs/test-output.log` 验证。
 
 ---
 
