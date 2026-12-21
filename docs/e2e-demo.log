@@ -1,0 +1,196 @@
+
+> dgy-vault-indexer@1.0.0 e2e
+> node scripts/e2e-demo.mjs
+
+
+==============================================================================
+DGY Vault — E2E demo on local Anvil (chain 31337)
+==============================================================================
+RPC            : http://127.0.0.1:8545
+Indexer API    : http://127.0.0.1:8787
+Deployment file: /home/user/TokenBank-EIP-712--Permit/deployments/local.json
+Dgy Token      : 0x5FbDB2315678afecb367f032d93F642f64180aa3
+TokenBank      : 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512
+DgyNFT         : 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0
+NFTMarket      : 0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9
+WhitelistSigner: 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
+Anvil #0 (deployer / signer)      : 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
+Anvil #1 (whitelisted buyer)      : 0x70997970C51812dc3A010C7d01b50e0d17dc79C8
+Anvil #2 (non-whitelisted buyer)  : 0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC
+
+==============================================================================
+PREFLIGHT — indexer health & signer configuration
+==============================================================================
+    indexer online: chainId=31337 latestBlock=4 lastIndexedBlock=4
+    database rows before demo: activities=0 tokenTransfers=3 nftTransfers=5
+    whitelist signer matches contract: true; allowlisted buyers: 1
+
+==============================================================================
+PART 1 — TokenBank: approve + deposit (Anvil #1 deposits 120 DGY)
+==============================================================================
+
+[1] 1.1 Read balances before deposit
+    wallet DGY balance [Anvil #1] : 5000 DGY
+    bank balance       [Anvil #1] : 0 DGY
+    DGY allowance (Anvil #1 -> TokenBank): 0 DGY
+
+[2] 1.2 Anvil #1 calls DGY.approve(TokenBank, 120 DGY)
+    approve tx: 0x1d3ca1d2203974eeaea5b06b72b78d4e09d6cceb90bd937024f31b059cc76ed7
+    DGY allowance after approve: 120 DGY
+
+[3] 1.3 Anvil #1 calls TokenBank.deposit(120 DGY)
+    deposit tx: 0x8a21268cd83abb356de75c3ce893f52633887b5d3c5a8d106ad93f439e582b4b
+    Token transfer: Anvil #1 (0x70997970…dc79C8) -> TokenBank (0xe7f1725E…3F0512): 120 DGY
+    wallet DGY balance [Anvil #1] : 5000 DGY -> 4880 DGY
+    bank balance       [Anvil #1] : 0 DGY -> 120 DGY
+    DGY allowance after deposit   : 0 DGY
+
+==============================================================================
+PART 2 — TokenBank.permitDeposit (off-chain EIP-2612 Permit, Anvil #1 deposits 80 DGY)
+==============================================================================
+
+[4] 2.1 Check nonce and that no on-chain allowance is needed
+    Permit nonce [Anvil #1]        : 0
+    DGY allowance (Anvil #1 -> TokenBank): 0 DGY  <-- no approve tx!
+    wallet DGY balance [Anvil #1] : 4880 DGY
+    bank balance       [Anvil #1] : 120 DGY
+
+[5] 2.2 Anvil #1 signs EIP-712 Permit offline (eth_signTypedData_v4 — no gas)
+    domain : { name: "Dgy Token", version: "1", chainId: 31337, verifyingContract: Dgy }
+    message: { owner: 0x70997970C51812dc3A010C7d01b50e0d17dc79C8, spender: 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512, value: 80 DGY, nonce: 0, deadline: 1797850020 }
+    signature: 0x82af53469e334e0e39d426298d610421…7cc15fd521825cfc1b (v=27)
+
+[6] 2.3 Anvil #1 calls TokenBank.permitDeposit(80 DGY, deadline, v, r, s)
+    permitDeposit tx: 0xabfb39df4b688fea1d92199f6f6fc9db1d8b94f2f833a981e9b902d0711f081d
+    Token transfer: Anvil #1 (0x70997970…dc79C8) -> TokenBank (0xe7f1725E…3F0512): 80 DGY  [via EIP-2612 Permit]
+    Permit nonce [Anvil #1]        : 0 -> 1
+    wallet DGY balance [Anvil #1] : 4880 DGY -> 4800 DGY
+    bank balance       [Anvil #1] : 120 DGY -> 200 DGY
+
+==============================================================================
+PART 3 — TokenBank.withdraw (Anvil #1 withdraws 50 DGY)
+==============================================================================
+
+[7] 3.1 Anvil #1 calls TokenBank.withdraw(50 DGY)
+    withdraw tx: 0x8521ed38d493492e74bf2ab77b78cd78c7c246416c44d29be78d1773a7c5f232
+    Token transfer: TokenBank (0xe7f1725E…3F0512) -> Anvil #1 (0x70997970…dc79C8): 50 DGY
+    wallet DGY balance [Anvil #1] : 4800 DGY -> 4850 DGY
+    bank balance       [Anvil #1] : 200 DGY -> 150 DGY
+    TokenBank.totalDeposits       : 200 DGY -> 150 DGY
+
+==============================================================================
+PART 4 — DGY EIP-2612 permit allowance transfer (Anvil #1 permits Anvil #2 to pull 20 DGY)
+==============================================================================
+
+[8] 4.1 Anvil #1 signs an off-chain Permit with spender = Anvil #2
+    Permit(owner=Anvil #1, spender=Anvil #2, value=20 DGY, nonce=1, deadline=1797850022) signed offline
+
+[9] 4.2 Anvil #2 submits Dgy.permit(...) then Dgy.transferFrom(Anvil #1 -> Anvil #2, 20 DGY)
+    permit tx: 0x70c426f5f4e537141bfe1482dacb843c8335b14dee8aef6393ff54ddce9d113f
+    transferFrom tx: 0x0ddf0702ce15fa2853b306cb2ed3c6d440de688a0b8a3500c139e1b10150bce0
+    Token transfer: Anvil #1 (0x70997970…dc79C8) -> Anvil #2 (0x3C44CdDd…4293BC): 20 DGY  [via EIP-2612 Permit allowance]
+    wallet DGY balance [Anvil #1] : 4850 DGY -> 4830 DGY
+    wallet DGY balance [Anvil #2] : 1500 DGY -> 1520 DGY
+
+==============================================================================
+PART 5 — NFTMarket: whitelist EIP-712 voucher + permitBuy (Anvil #1 buys Genesis Pass #1 for 100 DGY)
+==============================================================================
+    listing #1: seller=0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 price=100 DGY active=true
+    NFT #1 escrow owner before purchase: 0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9
+
+[10] 5.1 Anvil #1 asks the project signer API for a whitelist voucher
+    GET /api/whitelist/status?buyer=0x70997970C51812dc3A010C7d01b50e0d17dc79C8 -> whitelisted=true nonce=0
+    POST /api/whitelist/sign -> WhitelistPermit(buyer=Anvil #1, tokenId=1, price=100 DGY, deadline=1797850024, nonce=0)
+    off-chain signature by signer 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266: 0x83731d858e604d58cb8e1ac77a0c49c9…da9d157d9940ee341c
+
+[11] 5.2 Anvil #1 approves NFTMarket to spend 100 DGY
+    DGY.approve(NFTMarket, 100 DGY) tx: 0x0be3f3c8dee4a65d599b1face84758256b62b258b448f1bb0fd2e281e44078ea
+
+[12] 5.3 Anvil #1 calls NFTMarket.permitBuy(1, deadline, signature) with value = 100 DGY
+    permitBuy tx: 0xa2d2ae550b4223d8033eaf40fd3ececca53870b324f4067f1ba5dce7b3b67fcf
+    NFT transfer: NFTMarket escrow (0xCf7Ed3Ac…fB0Fc9) -> Anvil #1 (0x70997970…dc79C8): DGY Genesis Pass #1
+    Token transfer: Anvil #1 (0x70997970…dc79C8) -> deployer (0xf39Fd6e5…b92266): 100 DGY  [NFT #1 payment]
+    WhitelistNonceConsumed: buyer=Anvil #1 tokenId=1 nonce=0 -> whitelistNonces now 1
+    ownerOf(1)           : 0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9 -> 0x70997970C51812dc3A010C7d01b50e0d17dc79C8
+    DGY balance [Anvil #1]: 4830 DGY -> 4730 DGY
+    DGY balance [deployer]: 993500 DGY -> 993600 DGY
+
+==============================================================================
+PART 6 — Non-whitelisted buyer (Anvil #2) is rejected: API 403 + on-chain NotWhitelisted revert
+==============================================================================
+    listing #2: seller=0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 price=250 DGY active=true
+
+[13] 6.1 API refuses to sign a voucher for Anvil #2
+    GET /api/whitelist/status?buyer=0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC -> whitelisted=false
+    POST /api/whitelist/sign -> HTTP 403 BUYER_NOT_WHITELISTED: 该地址不在项目方白名单中，无法获得 permitBuy 签名
+
+[14] 6.2 Even with a self-made forged voucher, NFTMarket.permitBuy reverts with NotWhitelisted
+    forged voucher signed by Anvil #2 (NOT the project signer): 0x81c89cf6c567739bcba27860df1ca703…edb3153233fed1811b
+    simulateContract reverted: NotWhitelisted
+    permitBuy(2, …) from Anvil #2 REVERTED with custom error NotWhitelisted ✔
+    ownerOf(2) still 0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9 (market escrow) — NFT #2 remains listed for the UI demo
+
+==============================================================================
+PART 7 — Listing lifecycle on NFT #3 (deployer lists 180 DGY, then cancels)
+==============================================================================
+
+[15] 7.1 deployer approves NFTMarket for Genesis Pass #3 and lists it at 180 DGY
+    DgyNFT.approve(NFTMarket, 3) tx: 0xdd7775f086c546a766670e0455145a0016ead57a954b54b6025149f2f92bacf2
+    list(3, 180 DGY) tx: 0x57da152092710e1f34270047d5a5d647d5ad4f18579a9d242aec073685b5bfea
+    NFT transfer: deployer (0xf39Fd6e5…b92266) -> NFTMarket escrow (0xCf7Ed3Ac…fB0Fc9): DGY Genesis Pass #3  [listed 180 DGY]
+
+[16] 7.2 deployer cancels the listing; NFT #3 returns to deployer wallet
+    cancelListing(3) tx: 0x5b60e5cdc38d4ed9e37a5f766e5274831110a63f2c4d2410bf5246864f8d3482
+    NFT transfer: NFTMarket escrow (0xCf7Ed3Ac…fB0Fc9) -> deployer (0xf39Fd6e5…b92266): DGY Genesis Pass #3  [listing cancelled]
+    ownerOf(3) after cancel: 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266; listing active=false (ready to be listed again from the dApp UI)
+
+==============================================================================
+PART 8 — Indexer picks up events automatically and the API serves them to the frontend
+==============================================================================
+
+[17] 8.1 Wait for indexer to sync to the latest block and flush SQLite
+    latestBlock=15 lastIndexedBlock=15 lag=0
+    database rows after demo: activities=4 tokenTransfers=8 nftTransfers=8
+
+[18] 8.2 GET /api/activity — activities table used by the frontend "链上转账记录"
+    #4  block 12  nft_purchase   user=0x70997970…dc79c8 amount=100 DGY      viaPermit=true tokenId=1 tx=0xa2d2ae55…b67fcf
+    #3  block 8   withdraw       user=0x70997970…dc79c8 amount=50 DGY       tx=0x8521ed38…c5f232
+    #2  block 7   permit_deposit user=0x70997970…dc79c8 amount=80 DGY       viaPermit=true tx=0xabfb39df…1f081d
+    #1  block 6   deposit        user=0x70997970…dc79c8 amount=120 DGY      tx=0x8a21268c…582b4b
+
+[19] 8.3 GET /api/token-transfers — every DGY Transfer seen by the indexer
+    recent DGY transfers indexed (context = bank / nft_payment / wallet):
+    block 12  nft_payment  0x70997970…dc79c8 -> 0xf39fd6e5…b92266: 100 DGY  tx=0xa2d2ae55…b67fcf
+    block 10  wallet       0x70997970…dc79c8 -> 0x3c44cddd…4293bc: 20 DGY  tx=0x0ddf0702…50bce0
+    block 8   bank         0xe7f1725e…3f0512 -> 0x70997970…dc79c8: 50 DGY  tx=0x8521ed38…c5f232
+    block 7   bank         0x70997970…dc79c8 -> 0xe7f1725e…3f0512: 80 DGY  tx=0xabfb39df…1f081d
+    block 6   bank         0x70997970…dc79c8 -> 0xe7f1725e…3f0512: 120 DGY  tx=0x8a21268c…582b4b
+
+[20] 8.4 GET /api/nft-transfers — ERC-721 transfers including the permitBuy delivery
+    recent NFT transfers:
+    block 15  cancel_return 0xcf7ed3ac…fb0fc9 -> 0xf39fd6e5…b92266: DGY Genesis Pass #3  tx=0x5b60e5cd…8d3482
+    block 14  escrow        0xf39fd6e5…b92266 -> 0xcf7ed3ac…fb0fc9: DGY Genesis Pass #3  tx=0x57da1520…b5bfea
+    block 12  purchase      0xcf7ed3ac…fb0fc9 -> 0x70997970…dc79c8: DGY Genesis Pass #1  tx=0xa2d2ae55…b67fcf
+    block 4   escrow        0xf39fd6e5…b92266 -> 0xcf7ed3ac…fb0fc9: DGY Genesis Pass #2  tx=0x911f87dc…01aa30
+    block 4   escrow        0xf39fd6e5…b92266 -> 0xcf7ed3ac…fb0fc9: DGY Genesis Pass #1  tx=0xb649193b…556599
+
+[21] 8.5 GET /api/stats — volumes aggregated from SQLite
+    totalActivities       : 4
+    depositVolume         : 120 DGY
+    permitDepositVolume   : 80 DGY
+    totalDepositVolume    : 200 DGY
+    withdrawVolume        : 50 DGY
+    nftPurchaseVolume     : 100 DGY
+    whitelist nonce [Anvil #1] after permitBuy: 1
+
+==============================================================================
+FINAL STATE SUMMARY
+==============================================================================
+    Anvil #1 wallet DGY          : 4730 DGY
+    Anvil #1 TokenBank deposit   : 150 DGY
+    Anvil #2 wallet DGY          : 1520 DGY  (received 20 DGY via EIP-2612 permit)
+    NFT #1 owner                 : 0x70997970C51812dc3A010C7d01b50e0d17dc79C8  (Anvil #1, bought via permitBuy)
+    NFT #2 owner                 : 0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9  (market escrow, listed for 250 DGY)
+    NFT #3 owner                 : 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266  (deployer, unlisted — list it from the UI)
+
+ALL E2E CHECKS PASSED ✔

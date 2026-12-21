@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
+    "e2e": "node scripts/e2e-demo.mjs",
     "check": "node --check src/index.js && node --check src/indexer.js && node --check src/server.js"
   },
   "dependencies": {

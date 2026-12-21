@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-labelledby="t3 d3">
+  <title id="t3">DGY Genesis Pass #3 — Verdant</title>
+  <desc id="d3">Warm golden-lime crystal D emblem with botanical leaf outlines on a dark moss background.</desc>
+  <defs>
+    <radialGradient id="bg3" cx="50%" cy="38%" r="80%">
+      <stop offset="0%" stop-color="#3a4a1f"/>
+      <stop offset="55%" stop-color="#1b2612"/>
+      <stop offset="100%" stop-color="#0b1007"/>
+    </radialGradient>
+    <linearGradient id="cry3a" x1="200" y1="150" x2="420" y2="460" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fff8cf"/>
+      <stop offset="45%" stop-color="#e7d45c"/>
+      <stop offset="100%" stop-color="#6f9a2c"/>
+    </linearGradient>
+    <linearGradient id="cry3b" x1="230" y1="200" x2="380" y2="430" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#f6e27a" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="ring3" x1="80" y1="80" x2="520" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f1e27a"/>
+      <stop offset="100%" stop-color="#6f9a2c" stop-opacity="0.15"/>
+    </linearGradient>
+    <filter id="glow3" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="18" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="600" height="600" fill="url(#bg3)"/>
+
+  <g fill="none" stroke="#c8f36b" stroke-opacity="0.16" stroke-width="1.6" stroke-linecap="round">
+    <path d="M40 470 C70 380, 96 300, 158 214"/>
+    <path d="M78 388 C52 372, 38 346, 40 318 C68 330, 84 356, 78 388 Z"/>
+    <path d="M100 334 C128 328, 148 310, 158 282 C130 284, 108 304, 100 334 Z"/>
+    <path d="M560 470 C530 380, 504 300, 442 214"/>
+    <path d="M522 388 C548 372, 562 346, 560 318 C532 330, 516 356, 522 388 Z"/>
+    <path d="M500 334 C472 328, 452 310, 442 282 C470 284, 492 304, 500 334 Z"/>
+  </g>
+
+  <circle cx="300" cy="280" r="212" fill="none" stroke="url(#ring3)" stroke-width="1.5" stroke-dasharray="2 9"/>
+  <circle cx="300" cy="280" r="178" fill="none" stroke="#f1e27a" stroke-opacity="0.18" stroke-width="1"/>
+
+  <g stroke="#f1e27a" stroke-opacity="0.5" stroke-width="1.2" fill="none">
+    <path d="M300 56l6 10h-12l6-10ZM300 504l6-10h-12l6 10Z"/>
+    <path d="M76 280l10-6v12l-10-6ZM524 280l-10-6v12l10-6Z"/>
+  </g>
+
+  <g filter="url(#glow3)" opacity="0.5">
+    <path d="M300 96 464 190v180L300 464 136 370V190L300 96Z" fill="#b9a53b" opacity="0.65"/>
+  </g>
+
+  <g>
+    <path d="M300 96 464 190v180L300 464 136 370V190L300 96Z" fill="#1a2410" stroke="url(#ring3)" stroke-width="2"/>
+    <path d="M300 96 464 190 300 284 136 190 300 96Z" fill="#3f5222" opacity="0.9"/>
+    <path d="M136 190 300 284v180L136 370V190Z" fill="#283718"/>
+    <path d="M464 190 300 284v180l164-94V190Z" fill="#1d2a12"/>
+    <path d="M300 96v188M136 190l164 94 164-94M136 370l164-86 164 86M300 284v180" fill="none" stroke="#f1e27a" stroke-opacity="0.4" stroke-width="1.4"/>
+
+    <path d="M222 196h74c70 0 114 36 114 86 0 51-44 87-114 87h-74V196Zm62 49v75h15c31 0 50-14 50-37 0-24-19-38-50-38h-15Z" fill="url(#cry3a)"/>
+    <path d="M222 196h74c70 0 114 36 114 86 0 51-44 87-114 87h-74V196Z" fill="none" stroke="#fffbe2" stroke-opacity="0.7" stroke-width="1.6"/>
+    <path d="M232 208h60l-22 32h-38v-32ZM232 260h44l-16 28h-28v-28Z" fill="url(#cry3b)" opacity="0.85"/>
+    <path d="M222 196 236 210v132l-14 27V196Z" fill="#ffffff" opacity="0.34"/>
+  </g>
+
+  <g font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" text-anchor="middle">
+    <text x="300" y="524" fill="#faf8e2" font-size="26" font-weight="800" letter-spacing="7">DGY GENESIS PASS</text>
+    <text x="300" y="556" fill="#f1e27a" font-size="13" font-weight="700" letter-spacing="6">VERDANT · 03 / 03</text>
+  </g>
+</svg>

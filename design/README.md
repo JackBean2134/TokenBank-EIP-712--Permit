@@ -18,8 +18,10 @@
 | 设计稿元素 | 前端实现 |
 | --- | --- |
 | 象牙白背景 / 波浪底纹 | `frontend/src/styles.css` 背景渐变 + `.footer-waves` 装饰 |
-| KPI 卡与迷你趋势图 | `BalanceCard` 组件，数据来自链上 `balanceOf` 与索引器统计 |
+| KPI 卡与迷你趋势图 | `Hero` 组件内的两张 KPI 卡（`frontend/src/components/Hero.tsx`），数据来自链上 `balanceOf` 与 `TokenBank.balances` |
 | Token Bank 四动作 | `TokenBankPanel`：`approve`、`deposit`、EIP-712 签名 + `permitDeposit`、`withdraw` |
 | NFT 封面与白名单购买 | `NftGallery` + `frontend/public/nft/*.svg`，调用后端签名服务后执行 `permitBuy` |
 | 链上转账记录表 | `ActivityTable`，轮询 `GET /api/activity`，索引器自动写入 SQLite |
 | 网络胶囊 / 钱包按钮 | `Header`，wagmi `useConnect` / `useSwitchChain` |
+
+实现后的页面截图（连接态）见 [`../docs/screenshots/02-connected.png`](../docs/screenshots/02-connected.png)。
